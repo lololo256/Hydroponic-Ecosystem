@@ -1,69 +1,136 @@
 # Hydroponic Ecosystem
 
-ระบบฟาร์มผักไฮโดรโปนิกส์อัจฉริยะ: บอร์ด ESP32 วัดค่าน้ำ (pH, EC/TDS, อุณหภูมิ, ลูกลอยถังน้ำ) ส่งขึ้น ThingsBoard Cloud
-แล้วแอปบนมือถือแสดงค่าแบบสด กราฟย้อนหลัง แจ้งเตือน และสั่งปั๊มจ่ายปุ๋ย / ปรับ pH ได้ทั้งแบบสั่งเองและแบบอัตโนมัติ
+English | [ภาษาไทย](README.th.md)
 
-## ดาวน์โหลดแอป (Android)
+**An ESP32-S3 controller that measures and corrects the water in a hydroponic farm, with a mobile app to monitor and control it from anywhere.**
 
-**หน้าดาวน์โหลด: https://lololo256.github.io/Hydroponic-Ecosystem/**
+The board reads pH, EC/TDS, water temperature and tank level, sends them to the cloud, and runs five pumps to keep the water inside the range the grower sets. This repository holds the whole system: firmware, circuit schematic, mobile app and sign-up server.
 
-| แอป | ใช้ทำอะไร | ดาวน์โหลด |
-| --- | --- | --- |
-| Hydroponic | แอปหลักสำหรับเจ้าของฟาร์ม สมัครบัญชี ผูกบอร์ดด้วย QR / บลูทูธ ดูค่าน้ำ และควบคุมปั๊ม | [Hydroponic.apk](https://lololo256.github.io/Hydroponic-Ecosystem/apk/Hydroponic.apk) |
-| Hydroponic Demo | แอปเดโมสำหรับอาจารย์ เข้าบัญชีที่ผูกบอร์ดทดลองไว้ให้อัตโนมัติ ไม่ต้องสมัครหรือล็อกอิน ลองส่งค่า pH / EC / อุณหภูมิเข้าบอร์ดได้จากกล่อง "ทดสอบระบบอัตโนมัติ" บนหน้าแรก | [Hydroponic-Demo.apk](https://lololo256.github.io/Hydroponic-Ecosystem/apk/Hydroponic-Demo.apk) |
+**[Download the Android app](https://lololo256.github.io/Hydroponic-Ecosystem/)** ·
+[Firmware source](firmware/smart_water_farm_esp32/smart_water_farm_esp32.ino) ·
+[Circuit schematic (PDF)](firmware/Schematic_Hydroponic.pdf) ·
+[App source](Application/src) ·
+[Server source](server)
 
-ติดตั้งคู่กันบนมือถือเครื่องเดียวได้ ไฟล์ .apk ใช้กับ Android เท่านั้น (ตอนติดตั้งให้อนุญาต "ติดตั้งแอปที่ไม่รู้จัก")
+| Home | Water quality | Automatic dosing | History |
+| --- | --- | --- | --- |
+| <img src="docs/images/app-home.png" width="200" alt="Home screen with pH, EC, TDS and temperature cards"> | <img src="docs/images/app-water-quality.png" width="200" alt="Water quality screen with target ranges"> | <img src="docs/images/app-auto-dosing.png" width="200" alt="Pump screen during an automatic dosing cycle"> | <img src="docs/images/app-history.png" width="200" alt="24-hour pH history chart"> |
 
-## ข้อมูลโครงงาน
+<sub>The app interface is in Thai. These screenshots use our test board (FARM-TEST01), which sends simulated readings.</sub>
 
-| หัวข้อ | รายละเอียด |
+## What the board can do
+
+| Capability | How it works |
 | --- | --- |
-| ชื่อทีม | ธุรกิจพันล้าน |
-| ชื่อโครงงาน | Hydroponic Ecosystem |
+| **Measure the water** | Reads pH, EC/TDS, temperature and main-tank level every 5 seconds. pH and TDS go through a 16-bit ADC, with a 9-sample median to reject noise. |
+| **Dose automatically** | Checks the water every 5 minutes. If pH is out of range or EC is too low, it doses one pump at a time for 2 seconds each, circulates for 5 minutes, then measures again. |
+| **Run pumps on command** | Drives 5 pumps: circulation, nutrient A, nutrient B, pH up and pH down. The app can start and stop each one remotely. |
+| **Fail safe** | Every pump has its own timer cut-off. Chemical pumps stop after 10 seconds at most, only one pump runs at a time, and the circulation pump stops when the tank is low. |
+| **Keep data when offline** | Logs one row per minute to flash while the cloud is unreachable, then uploads it with the original timestamps. Capacity is 200,000 rows, about 138 days. |
+| **Pair with a phone** | Shows a QR code on its OLED. The app connects over Bluetooth LE, confirms a 6-digit code and sends the Wi-Fi details. Repeated wrong codes lock pairing for 5 minutes. |
+| **Recover by itself** | Reconnects to Wi-Fi and MQTT with increasing delays, and a 20-second watchdog restarts the board if the firmware hangs. |
+| **Report only real readings** | If a sensor is disconnected or its signal is unstable, the board leaves that value out and the app shows `--`. |
 
+## What the app can do
 
-### สมาชิก
+- Show live readings, online status and history charts
+- Switch between automatic and manual mode, and control each pump
+- Set target ranges from built-in plant profiles, or look up other plants with Gemini using your own API key
+- Send push notifications when a value is out of range, the tank is low or the board goes offline
+- Restart the board and change its Wi-Fi
 
-| รหัสนักศึกษา | ชื่อ-นามสกุล | Section |
+## How it works
+
+```mermaid
+flowchart LR
+    S["Sensors: pH, EC/TDS, temperature, level"] --> B["ESP32-S3 board"]
+    B --> P["5 pumps"]
+    B <-->|"MQTT: telemetry and commands"| T["ThingsBoard Cloud"]
+    T <-->|"REST API"| A["Mobile app"]
+    A <-->|"Bluetooth LE: pairing and Wi-Fi setup"| B
+    T -->|"Alerts via Firebase Cloud Messaging"| A
+    A -->|"Sign-up only"| R["Node.js server on Render"]
+    R -->|"Create account"| T
+```
+
+The dosing logic runs on the board itself, not in the cloud or on the phone.
+
+## Hardware
+
+| Part | Role | Connection |
 | --- | --- | --- |
-| 68062417 | ภูมิภัทร สุขใส | 2 |
-| 68100372 | ภูมิพศิน รัตนวิจิตร | 2 |
-| 68103740 | รัตนกร พูลถม | 2 |
+| ESP32-S3-WROOM-1 N16R8 | Main controller (16 MB flash, 8 MB PSRAM) | |
+| ADS1115 | 16-bit ADC for the pH and TDS modules | I2C `0x48` |
+| DS18B20 | Water temperature | GPIO39, 1-Wire |
+| Float switch | Main-tank level | GPIO40 |
+| 5 relays | Nutrient A, nutrient B, pH up, pH down, circulation | GPIO10 to GPIO14 |
+| 128x64 OLED | QR code, readings and status | I2C `0x3C` |
+| RGB LED | Board status | GPIO4 to GPIO6 |
 
-ติดต่อ phumiphatsuksai403@gmail.com
+## Tech stack
 
-## ระบบทำงานอย่างไร
-
-```
-บอร์ด ESP32-S3 (เซนเซอร์ + ปั๊ม 5 ตัว)
-   │  MQTT (telemetry ทุก 30 วินาที, RPC สั่งปั๊ม / เปลี่ยนโหมด)
-   ▼
-ThingsBoard Cloud (EU) ── Rule Chain: แจ้งเตือนเมื่อค่าหลุดช่วง / บอร์ดออฟไลน์
-   │  REST
-   ▼
-แอป Hydroponic (React + Capacitor, Android / iOS)
-
-เซิร์ฟเวอร์บน Render: สมัครบัญชีผู้ใช้ใหม่ใน ThingsBoard ให้อัตโนมัติ
-```
-
-- **โหมดอัตโนมัติ (AUTO):** บอร์ดตรวจค่าทุก 5 นาที ถ้า pH หรือ EC หลุดช่วงที่ตั้งไว้ จะเปิดปั๊มน้ำวน จ่ายสารทีละตัว ตัวละ 2 วินาที แล้วผสม 5 นาทีก่อนตรวจซ้ำ
-- **ความปลอดภัย:** ปั๊มเคมีมีเวลาเปิดสูงสุด 10 วินาที, ปั๊มหลักไม่เปิดเมื่อถังน้ำต่ำ, ผู้ใช้แต่ละคนเห็นเฉพาะบอร์ดของตัวเอง
-- **ไม่มีค่าปลอม:** ถ้าบอร์ดไม่ส่งค่า แอปแสดง `--` และสถานะออฟไลน์ ส่วนบอร์ดทดลองที่ใช้ค่าจำลองจะส่ง `sim:true` และแอปติดป้ายบอกชัดเจน
-
-## โครงสร้างโฟลเดอร์
-
-| โฟลเดอร์ | เนื้อหา |
+| Layer | Technology |
 | --- | --- |
-| [Application](Application) | แอปมือถือ React + TypeScript + Capacitor (`src/`, `android/`, `ios/`) และ Firebase rules |
-| [firmware](firmware) | [smart_water_farm_esp32](firmware/smart_water_farm_esp32) เฟิร์มแวร์บอร์ด ESP32-S3 (Arduino) — คัดลอก `secrets.example.h` เป็น `secrets.h` แล้วใส่ token ของบอร์ด และ [Schematic_Hydroponic.pdf](firmware/Schematic_Hydroponic.pdf) วงจรของบอร์ด |
-| [server](server) | เซิร์ฟเวอร์ Node.js บน Render สำหรับสมัครบัญชี |
-| [docs](docs) | หน้าดาวน์โหลดแอป (GitHub Pages) และไฟล์ APK |
+| Firmware | C++ (Arduino), MQTT, Bluetooth LE, FATFS |
+| Cloud | ThingsBoard Cloud (telemetry, RPC, rule chains), Firebase Cloud Messaging |
+| Mobile app | React 19, TypeScript, Vite, Tailwind CSS, Capacitor 8 |
+| Server | Node.js, Express, hosted on Render |
 
-## Build แอปเอง
+## Run it yourself
+
+**App** (a recent Node.js LTS version)
 
 ```bash
 cd Application
 npm install
-npm run build          # web assets
-npx cap sync android   # แล้ว build APK ใน Android Studio
+npm run dev                             # open http://localhost:8443
+npx tsx --test src/services/*.test.ts   # unit tests
 ```
+
+For an Android build, run `npm run build && npx cap sync android`, then open `Application/android` in Android Studio.
+
+**Server**
+
+```bash
+cd server
+npm install
+cp .env.example .env                    # add your ThingsBoard administrator account
+npm start
+node --test tests/accounts.test.js      # sign-up tests
+```
+
+**Firmware**
+
+1. In `firmware/smart_water_farm_esp32`, copy `secrets.example.h` to `secrets.h` and add your ThingsBoard device token.
+2. Open the sketch in Arduino IDE and select **ESP32S3 Dev Module**.
+3. Use the board settings listed at the top of the `.ino` file, then upload.
+
+## Repository structure
+
+| Folder | Contents |
+| --- | --- |
+| [`firmware/`](firmware) | Board firmware, schematic and pH calibration tools |
+| [`Application/`](Application) | Mobile app with Android and iOS projects |
+| [`server/`](server) | Sign-up server |
+| [`docs/`](docs) | Download page and APK files |
+
+The [firmware walkthrough](firmware/smart_water_farm_esp32/README.md) explains the code section by section (in Thai).
+
+## Current limitations
+
+- The nutrient and pH bottles have no level sensors. The app estimates what is left from pump run time.
+- The board connects to ThingsBoard over MQTT without TLS. Adding TLS is the next security step.
+- Only the Android app is published. The iOS project is included but has no release.
+
+## Further reading
+
+- [ESP32-S3 overview](https://www.espressif.com/en/products/socs/esp32-s3) (Espressif)
+- [ADS1115 ADC](https://www.ti.com/product/ADS1115) (Texas Instruments)
+- [ThingsBoard MQTT device API](https://thingsboard.io/docs/reference/mqtt-api/)
+- [Capacitor documentation](https://capacitorjs.com/docs)
+
+## Team
+
+A university project by Phumiphat Suksai (ภูมิภัทร สุขใส), ภูมิพศิน รัตนวิจิตร and รัตนกร พูลถม.
+
+Contact: [@lololo256 on GitHub](https://github.com/lololo256)

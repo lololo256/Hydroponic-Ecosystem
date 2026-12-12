@@ -1,0 +1,10 @@
+{
+  "description": "Manage and monitor water quality in smart farms with real-time data, automated dosing, and alerts, designed for modern users and students.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}
