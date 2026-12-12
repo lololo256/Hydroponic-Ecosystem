@@ -9,6 +9,7 @@ The board reads pH, EC/TDS, water temperature and tank level, sends them to the 
 **[Download the Android app](https://lololo256.github.io/Hydroponic-Ecosystem/)** ·
 [Firmware source](firmware/smart_water_farm_esp32/smart_water_farm_esp32.ino) ·
 [Circuit schematic (PDF)](firmware/Schematic_Hydroponic.pdf) ·
+[Project report (PDF)](https://lololo256.github.io/Hydroponic-Ecosystem/report/Hydroponic_Ecosystem_Report_TH.pdf) ·
 [App source](Application/src) ·
 [Server source](server)
 
@@ -112,7 +113,7 @@ node --test tests/accounts.test.js      # sign-up tests
 | [`firmware/`](firmware) | Board firmware, schematic and pH calibration tools |
 | [`Application/`](Application) | Mobile app with Android and iOS projects |
 | [`server/`](server) | Sign-up server |
-| [`docs/`](docs) | Download page and APK files |
+| [`docs/`](docs) | Download page, APK file and project report |
 
 The [firmware walkthrough](firmware/smart_water_farm_esp32/README.md) explains the code section by section (in Thai).
 
@@ -131,6 +132,8 @@ The [firmware walkthrough](firmware/smart_water_farm_esp32/README.md) explains t
 
 ## Team
 
-A university project by Phumiphat Suksai (ภูมิภัทร สุขใส), ภูมิพศิน รัตนวิจิตร and รัตนกร พูลถม.
+We built this project as second-year students at Sripatum University, Thailand: Phumiphat Suksai (ภูมิภัทร สุขใส), ภูมิพศิน รัตนวิจิตร and รัตนกร พูลถม.
+
+The [full project report](https://lololo256.github.io/Hydroponic-Ecosystem/report/Hydroponic_Ecosystem_Report_TH.pdf) (PDF, 447 pages, in Thai with an English abstract) covers the design, testing and user manuals.
 
 Contact: [@lololo256 on GitHub](https://github.com/lololo256)

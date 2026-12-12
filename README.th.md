@@ -33,6 +33,10 @@
 
 ติดต่อ phumiphatsuksai403@gmail.com
 
+## รายงานโครงงาน
+
+[รายงานฉบับสมบูรณ์ (PDF, 447 หน้า)](https://lololo256.github.io/Hydroponic-Ecosystem/report/Hydroponic_Ecosystem_Report_TH.pdf) ทำขึ้นตอนเป็นนักศึกษาชั้นปีที่ 2 มหาวิทยาลัยศรีปทุม
+
 ## ระบบทำงานอย่างไร
 
 ```
