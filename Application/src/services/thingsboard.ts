@@ -412,8 +412,7 @@ export type DeviceRpcMethod =
   | 'resetWifi'
   | 'reboot'
   | 'factoryReset'
-  | 'calibratePh'
-  | 'simSet';
+  | 'calibratePh';
 
 /** Thai user-facing message for contract RPC error codes. */
 export function describeRpcError(code: string | undefined | null): string {

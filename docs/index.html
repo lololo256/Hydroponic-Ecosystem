@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ดาวน์โหลดแอป Hydroponic</title>
-<meta name="description" content="ดาวน์โหลดแอป Hydroponic สำหรับ Android: แอปดูแลฟาร์มผักไฮโดรโปนิกส์ และแอปเดโมสำหรับอาจารย์">
+<meta name="description" content="ดาวน์โหลดแอป Hydroponic สำหรับ Android: แอปดูแลฟาร์มผักไฮโดรโปนิกส์">
 <meta name="theme-color" content="#E6F8EE">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -16,7 +16,6 @@
     --leaf: #15803D;      /* ใบไม้ */
     --sprout: #2FBF67;    /* หัวมาสคอต */
     --water: #1C93EA;     /* ตัวมาสคอต = น้ำ */
-    --sun: #CA8A04;       /* เสาอากาศ ใช้กับแอปเดโม */
     --line: #CDE7D8;
     --muted: #4B6358;
   }
@@ -67,13 +66,11 @@
   .btn:active { transform: translateY(1px); }
   .btn-leaf { background: var(--leaf); color: #fff; box-shadow: 0 6px 18px rgba(21,128,61,.28); }
   .btn-leaf:hover { box-shadow: 0 8px 24px rgba(21,128,61,.36); }
-  .btn-sun { background: #fff; color: #713F12; border: 2px solid var(--sun); }
-  .btn-sun:hover { background: #FEFCE8; }
 
   /* ---------- downloads ---------- */
   .downloads {
     display: grid;
-    grid-template-columns: 1.15fr 1fr;
+    grid-template-columns: 1fr;
     gap: 24px;
     padding: 24px 0 56px;
   }
@@ -85,7 +82,6 @@
     display: flex; flex-direction: column;
   }
   .app.main { border-top: 6px solid var(--sprout); }
-  .app.demo { border-top: 6px solid var(--sun); background: #FFFEF6; }
   .app h2 {
     font-family: 'Anuphan', sans-serif;
     font-size: 28px; line-height: 1.25; font-weight: 700;
@@ -95,7 +91,6 @@
   .app ul { margin: 0 0 24px; padding-left: 1.2em; }
   .app li { margin: 4px 0; }
   .app li::marker { color: var(--sprout); }
-  .app.demo li::marker { color: var(--sun); }
   .app .meta { margin-top: auto; }
   .file {
     font-size: 13px; color: var(--muted);
@@ -230,35 +225,18 @@
           ดาวน์โหลด Hydroponic.apk
         </a>
         <p class="file">เวอร์ชัน 1.0 ขนาด 11.3 MB</p>
-        <details><summary>ตรวจสอบไฟล์ (SHA-256)</summary><p class="file"><code>70124e34db0c57e8da2b58d8c15f359cdeebb8f865ba2babbd0ba3e01ded6a35</code></p></details>
+        <details><summary>ตรวจสอบไฟล์ (SHA-256)</summary><p class="file"><code>4774aa8933ce8ed89b74c34469aa6ae625d0e4feba4192dfa4ba7d749e527497</code></p></details>
       </div>
     </article>
 
-    <article class="app demo">
-      <h2>แอปเดโมสำหรับอาจารย์</h2>
-      <p class="for">ลองระบบได้ทันที ไม่ต้องสมัครหรือล็อกอิน</p>
-      <ul>
-        <li>เปิดแอปแล้วเข้าบัญชีที่ผูกบอร์ดทดลองไว้ให้อัตโนมัติ</li>
-        <li>ส่งค่า pH, EC หรืออุณหภูมิเข้าบอร์ดได้จากกล่อง "ทดสอบระบบอัตโนมัติ" บนหน้าแรก แล้วดูค่าและปั๊มเปลี่ยนบนจอบอร์ด</li>
-        <li>ติดตั้งคู่กับแอปหลักได้ คำสั่งลบบอร์ด คืนค่าโรงงาน และรีเซ็ต Wi-Fi ถูกล็อกไว้</li>
-      </ul>
-      <div class="meta">
-        <a class="btn btn-sun" href="apk/Hydroponic-Demo.apk" download>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg>
-          ดาวน์โหลด Hydroponic-Demo.apk
-        </a>
-        <p class="file">เวอร์ชัน 1.0-demo ขนาด 11.3 MB</p>
-        <details><summary>ตรวจสอบไฟล์ (SHA-256)</summary><p class="file"><code>c45196b696352837763789771bd8353fbfa4f69950e7783a1d31a45f91cf3837</code></p></details>
-      </div>
-    </article>
   </section>
 
   <section class="install" aria-labelledby="install-title">
     <h2 id="install-title">ติดตั้งบนมือถือ</h2>
     <ol class="steps">
-      <li><strong>ดาวน์โหลดไฟล์ .apk</strong><p>เปิดหน้านี้บนมือถือ Android แล้วกดปุ่มดาวน์โหลดของแอปที่ต้องการ</p></li>
+      <li><strong>ดาวน์โหลดไฟล์ .apk</strong><p>เปิดหน้านี้บนมือถือ Android แล้วกดปุ่มดาวน์โหลด</p></li>
       <li><strong>อนุญาตการติดตั้ง</strong><p>เปิดไฟล์ที่โหลดมา ถ้ามือถือถาม ให้อนุญาต "ติดตั้งแอปที่ไม่รู้จัก" สำหรับเบราว์เซอร์ที่ใช้</p></li>
-      <li><strong>ติดตั้งแล้วเปิดแอป</strong><p>กดติดตั้ง ไอคอน Hydroponic หรือ Hydroponic Demo จะขึ้นบนหน้าจอหลัก</p></li>
+      <li><strong>ติดตั้งแล้วเปิดแอป</strong><p>กดติดตั้ง ไอคอน Hydroponic จะขึ้นบนหน้าจอหลัก</p></li>
     </ol>
     <p class="note">ไฟล์ .apk ใช้ได้กับ Android เท่านั้น ยังไม่มีเวอร์ชัน iPhone</p>
   </section>
