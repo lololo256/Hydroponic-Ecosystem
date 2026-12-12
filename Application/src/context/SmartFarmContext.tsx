@@ -431,8 +431,6 @@ export interface SmartFarmContextType {
     fertLow?: number;
   }) => Promise<void>;
   rebootDevice: () => Promise<DeviceActionResult>;
-  /** Demo board only (sim:true): set simulated water values to exercise AUTO dosing (RPC simSet). */
-  setDemoSimValues: (values: { ph?: number; ec?: number; temp?: number }) => Promise<DeviceActionResult>;
   resetDeviceWifi: () => Promise<DeviceActionResult>;
   factoryResetDevice: () => Promise<DeviceActionResult>;
   endCropSeason: () => Promise<void>;
@@ -1820,24 +1818,6 @@ export const SmartFarmProvider: React.FC<{ children: React.ReactNode }> = ({ chi
   // Reboot Device (RPC reboot)
   const rebootDevice = () => runDeviceAction('reboot', 'อุปกรณ์รับคำสั่งรีสตาร์ทแล้ว');
 
-  // Demo board only: the firmware accepts simSet only when compiled with DEMO_SIM (its data stays sim:true).
-  const setDemoSimValues = async (values: { ph?: number; ec?: number; temp?: number }): Promise<DeviceActionResult> => {
-    if (!connectedBoardId) return { success: false, message: 'ยังไม่ได้เลือกอุปกรณ์' };
-    if (!data.device.isSim) return { success: false, message: 'อุปกรณ์นี้ไม่รองรับการทดสอบนี้' };
-    const params: Record<string, number> = {};
-    (['ph', 'ec', 'temp'] as const).forEach((k) => {
-      const v = values[k];
-      if (typeof v === 'number' && Number.isFinite(v)) params[k] = v;
-    });
-    if (Object.keys(params).length === 0) return { success: false, message: 'กรุณาใส่ค่าอย่างน้อย 1 ค่า' };
-    try {
-      await thingsboard.callDeviceRpc(connectedBoardId, 'simSet', params, 10000);
-      return { success: true, message: 'ส่งค่าทดสอบแล้ว ค่าใหม่จะขึ้นในแอปภายในไม่กี่วินาที' };
-    } catch (err: any) {
-      return { success: false, message: err?.message || describeRpcError('TIMEOUT') };
-    }
-  };
-
   // Reset Device WiFi (RPC resetWifi: board clears WiFi, opens pairing window, restarts)
   const resetDeviceWifi = () =>
     runDeviceAction('resetWifi', 'อุปกรณ์ล้างการตั้งค่า WiFi แล้ว และกำลังรีสตาร์ทเข้าสู่โหมดจับคู่');
@@ -1974,7 +1954,6 @@ export const SmartFarmProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     updatePlantType,
     updateTargets,
     rebootDevice,
-    setDemoSimValues,
     resetDeviceWifi,
     factoryResetDevice,
     endCropSeason,
